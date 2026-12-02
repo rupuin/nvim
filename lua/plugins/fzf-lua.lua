@@ -13,6 +13,27 @@ local function picker(name)
 	end
 end
 
+local function open_parent_directory(selected, opts)
+	if not selected[1] then
+		return
+	end
+
+	local entry = require("fzf-lua.path").entry_to_file(selected[1], opts)
+	local filepath = entry.path or entry.bufname
+	if not filepath then
+		return
+	end
+
+	if vim.startswith(filepath, "file://") then
+		filepath = vim.uri_to_fname(filepath)
+	end
+
+	filepath = vim.fs.abspath(filepath)
+	local stat = vim.uv.fs_stat(filepath)
+	local directory = stat and stat.type == "directory" and filepath or vim.fs.dirname(filepath)
+	require("oil").open(directory)
+end
+
 return {
 	"ibhagwan/fzf-lua",
 	dependencies = { "nvim-tree/nvim-web-devicons" },
@@ -27,6 +48,13 @@ return {
 		config.defaults.keymap.builtin["<c-f>"] = "preview-page-down"
 		config.defaults.keymap.builtin["<c-b>"] = "preview-page-up"
 		config.defaults.keymap.builtin["<c-l>"] = "select_split"
+
+		opts.actions = opts.actions or {}
+		opts.actions.files = opts.actions.files or {}
+		if opts.actions.files[1] == nil then
+			opts.actions.files[1] = true
+		end
+		opts.actions.files["ctrl-o"] = open_parent_directory
 
 		opts.files = opts.files or {}
 		opts.files.cwd_prompt = false

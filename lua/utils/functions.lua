@@ -121,6 +121,48 @@ function M.codeowners_to_clipboard()
 	end
 end
 
+function M.go_to_markdown_link()
+	local path, fragment
+	if vim.bo.filetype == "markdown" then
+		path, fragment = vim.fn.expand("<cfile>"):match("^([^#]*)#(.+)$")
+	end
+	if not path or path:match("^%a[%w+.-]*:") or vim.startswith(path, "//") then
+		-- Run built-in gf after the callback so file errors stay native.
+		vim.api.nvim_feedkeys(vim.v.count1 .. "gf", "ni", false)
+		return
+	end
+
+	local source = vim.api.nvim_get_current_buf()
+	if path ~= "" then
+		path = vim.uri_decode(path)
+		local relative = vim.fs.joinpath(vim.fn.expand("%:p:h"), path)
+		if not vim.startswith(path, "/") and vim.fn.filereadable(relative) == 1 then
+			path = relative
+		end
+		if vim.fn.fnamemodify(path, ":p") ~= vim.api.nvim_buf_get_name(source) then
+			vim.cmd.find(vim.fn.fnameescape(path))
+		end
+	end
+
+	local anchor = vim.uri_decode(fragment)
+	for lnum, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
+		local hashes, title = line:match("^ ? ? ?(#+)%s+(.+)$")
+		if hashes and #hashes <= 6 then
+			title = vim.trim(title:gsub("%s+#+%s*$", ""))
+			local slug = vim.fn.tolower(title):gsub("[^%w%s_\128-\255-]", ""):gsub("%s", "-")
+			if slug == anchor then
+				if vim.api.nvim_get_current_buf() == source then
+					vim.cmd.normal({ "m'", bang = true })
+				end
+				vim.api.nvim_win_set_cursor(0, { lnum, 0 })
+				vim.cmd.normal({ "zvzz", bang = true })
+				return
+			end
+		end
+	end
+	vim.notify("Markdown heading not found: #" .. fragment, vim.log.levels.ERROR)
+end
+
 function M.go_to_test()
 	local current_file = vim.fn.expand("%:p")
 	if current_file == "" then

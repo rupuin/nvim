@@ -21,6 +21,7 @@ return {
 			c = { ft = { "c" } },
 			properties = { ft = { "properties" } },
 			solidity = { ft = { "solidity" } },
+			yaml = { ft = { "yaml" } },
 		}
 
 		local parsers = {}

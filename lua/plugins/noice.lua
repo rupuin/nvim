@@ -8,6 +8,12 @@ return {
 		popupmenu = {
 			enabled = true,
 		},
+		lsp = {
+			-- Leave hover rendering to native LSP buffers and Markview.
+			hover = {
+				enabled = true,
+			},
+		},
 		presets = {
 			lsp_doc_border = true,
 		},
@@ -21,8 +27,8 @@ return {
 	},
 	config = function(_, opts)
 		-- Some language servers return HTML inside Markdown documentation (e.g. AWS SDK JSDoc).
-		-- Convert common tags to Markdown before Noice renders hover/signature documentation.
-		-- Leave fenced code blocks untouched; this is not a full HTML parser.
+		-- Keep converting common tags for Noice signatures and as a fallback if its hover
+		-- renderer is re-enabled. Leave fenced code blocks untouched.
 		local formatter = require("noice.lsp.format")
 		local original = formatter.format_markdown
 
