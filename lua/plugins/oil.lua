@@ -16,9 +16,10 @@ return {
 				buflisted = false,
 				bufhidden = "hide",
 			},
+			preview_win = { preview_method = "fast_scratch" },
 			win_options = {
 				wrap = false,
-				signcolumn = "no",
+				signcolumn = "yes",
 				cursorcolumn = false,
 				foldcolumn = "0",
 				spell = false,
@@ -35,7 +36,9 @@ return {
 				-- ["<C-l>"] = "actions.select",
 				["<CR>"] = "actions.select",
 				["<C-t>"] = "actions.select_tab",
-				["<C-p>"] = { "actions.preview", opts = { vertical = true, split = "belowright" } },
+				["<C-p>"] = { "actions.preview", opts = { split = "belowright" } },
+				["<C-d>"] = "actions.preview_scroll_down",
+				["<C-u>"] = "actions.preview_scroll_up",
 				["<C-c>"] = "actions.close",
 				["<C-r>"] = "actions.refresh",
 				["-"] = "actions.parent",
@@ -64,8 +67,32 @@ return {
 				end,
 			},
 		})
+
+		vim.api.nvim_create_autocmd("User", {
+			group = vim.api.nvim_create_augroup("OilDeleteBuffers", { clear = true }),
+			pattern = "OilActionsPost",
+			desc = "Close unmodified buffers for files deleted in Oil",
+			callback = function(event)
+				local data = event.data
+				if not data or data.err then
+					return
+				end
+
+				for _, action in ipairs(data.actions or {}) do
+					if action.type == "delete" and action.entry_type == "file" then
+						local path = action.url:match("^oil://(/.*)$")
+						for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+							if vim.api.nvim_buf_get_name(buf) == path and not vim.bo[buf].modified then
+								vim.api.nvim_buf_delete(buf, {})
+								break
+							end
+						end
+					end
+				end
+			end,
+		})
 	end,
 	keys = {
-		{ "-", "<cmd>Oil<cr>", desc = "Open parent directory" },
+		{ "-", "<cmd>Oil<cr>", desc = "Open parent directory in Oil" },
 	},
 }

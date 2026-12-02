@@ -1,3 +1,18 @@
+local function refresh_loaded_files()
+	for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+		if vim.api.nvim_buf_is_loaded(bufnr) and vim.bo[bufnr].buftype == "" then
+			vim.cmd(("checktime %d"):format(bufnr))
+		end
+	end
+end
+
+local function picker(name)
+	return function()
+		refresh_loaded_files()
+		require("fzf-lua")[name]()
+	end
+end
+
 return {
 	"ibhagwan/fzf-lua",
 	dependencies = { "nvim-tree/nvim-web-devicons" },
@@ -24,8 +39,8 @@ return {
 		fzf.setup(opts)
 	end,
 	keys = {
-		{ "<leader><leader>", "<cmd>FzfLua files<cr>", desc = "Find Files" },
-		{ "<leader>/", "<cmd>FzfLua live_grep<cr>", desc = "Grep" },
+		{ "<leader><leader>", picker("files"), desc = "Find Files" },
+		{ "<leader>/", picker("live_grep"), desc = "Grep" },
 		{ "<leader>,", "<cmd>FzfLua buffers<cr>", desc = "Buffers" },
 		{ "<leader>fr", "<cmd>FzfLua oldfiles<cr>", desc = "Recent Files" },
 		{ "<leader>sm", "<cmd>FzfLua marks<cr>", desc = "Marks" },

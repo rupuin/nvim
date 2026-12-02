@@ -2,7 +2,7 @@ local keymap = vim.keymap.set
 
 keymap("n", "<Esc>", ":nohlsearch<CR>", { noremap = true, silent = true, desc = "Clear search highlight" })
 keymap("n", "<leader>bd", "<cmd>bp | bd #<CR>", { noremap = true, silent = true, desc = "Delete current buffer" })
-keymap("n", "<leader>bo", ":%bd|e#|bd#<CR>", { noremap = true, silent = true, desc = "Delete all other buffers" })
+-- keymap("n", "<leader>bo", ":%bd|e#|bd#<CR>", { noremap = true, silent = true, desc = "Delete all other buffers" })
 keymap("n", "<C-j>", "<C-w>j", { desc = "Window down" })
 keymap("n", "<C-k>", "<C-w>k", { desc = "Window up" })
 keymap("n", "<C-l>", "<C-w>l", { desc = "Window right" })
@@ -10,6 +10,14 @@ keymap("n", "<C-h>", "<C-w>h", { desc = "Window left" })
 keymap("n", "<leader>wh", "<C-w>s", { desc = "Window split horizontally" })
 keymap("n", "<leader>wv", "<C-w>v", { desc = "Window split verically" })
 keymap("n", "<leader>wq", "<cmd>:q<cr>", { desc = "Close window" })
+keymap("n", "<leader>bo", function()
+	local cur = vim.api.nvim_get_current_buf()
+	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+		if buf ~= cur and vim.bo[buf].buflisted and vim.bo[buf].buftype == "" then
+			vim.api.nvim_buf_delete(buf, { force = false })
+		end
+	end
+end, { desc = "Delete all other buffers" })
 
 -- keymaps for funcs
 keymap("n", "<leader>rs", function()

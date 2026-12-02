@@ -13,8 +13,24 @@ return {
 				section_separators = { left = "", right = "" },
 			},
 			sections = {
+				lualine_b = { "diff", "diagnostics" },
 				lualine_c = {
-					{ "filename", path = 1 },
+					{
+						"filename",
+						path = 1,
+						cond = function()
+							return vim.bo.filetype ~= "oil"
+						end,
+					},
+					{
+						function()
+							local dir = require("oil").get_current_dir()
+							return dir and vim.fn.fnamemodify(dir, ":.") or ""
+						end,
+						cond = function()
+							return vim.bo.filetype == "oil"
+						end,
+					},
 					{
 						function()
 							return navic.get_location()
